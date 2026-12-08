@@ -1,2 +1,2 @@
-window.SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-window.SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+window.SUPABASE_URL = 'https://vliyzveyjkflkdmhyicw.supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsaXl6dmV5amtmbGtkbWh5aWN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDUwMjAsImV4cCI6MjExMjI4MTAyMH0.RD-CQvt6sQFsfgnMJgRxqE-avlGSFNpw-pHJfgEO_PQ';
