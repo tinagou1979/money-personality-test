@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1ea">
+  <title>管理后台｜金钱人格测试</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <style>
+    :root {
+      --bg: #f6f1ea; --card: #fff; --ink: #2b2724; --muted: #7b736c;
+      --line: #e9e2d9; --primary: #6c5ce7; --primary-soft: #ece9ff;
+      --accent: #e17055; --accent-soft: #fdece7; --green: #2e9e7b;
+      --shadow: 0 18px 40px rgba(63,52,43,.10); --radius: 20px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    .hidden { display: none !important; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 15px; line-height: 1.6; }
+    body { padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px); }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 26px 0 4px; }
+    h2 { font-size: 17px; margin: 0 0 14px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+    input, select { width: 100%; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; font-size: 15px; background: #fff; color: var(--ink); font-family: inherit; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > .field { flex: 1 1 160px; min-width: 0; }
+    button { border: none; border-radius: 12px; padding: 12px 18px; font-size: 15px;
+      font-weight: 600; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ghost { background: var(--primary-soft); color: var(--primary); }
+    .btn-line { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: var(--accent-soft); color: var(--accent); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat { background: var(--primary-soft); border-radius: 14px; padding: 14px 12px; text-align: center; }
+    .stat b { display: block; font-size: 24px; color: var(--primary); line-height: 1.2; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .result-box { margin-top: 14px; }
+    .codes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .code-chip { background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px; letter-spacing: .5px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .toolbar input { flex: 1 1 200px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; }
+    td.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .5px; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; }
+    .badge-ok { background: #e6f6f0; color: var(--green); }
+    .badge-low { background: var(--accent-soft); color: var(--accent); }
+    .badge-out { background: #f0ece7; color: var(--muted); }
+    .mini { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .msg { font-size: 13px; margin: 10px 0 0; min-height: 20px; }
+    .msg.err { color: var(--accent); } .msg.ok { color: var(--green); }
+    .empty { color: var(--muted); text-align: center; padding: 28px 0; font-size: 14px; }
+    .gate { max-width: 420px; margin: 12vh auto 0; text-align: center; }
+    .gate .card { text-align: left; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; }
+    .link { color: var(--primary); font-size: 13px; background: none; border: none; cursor: pointer; padding: 0; }
+    .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px;
+      opacity: 0; transition: .25s; pointer-events: none; z-index: 99; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat b { font-size: 20px; }
+      table { font-size: 13px; } th, td { padding: 8px 4px; }
+      h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div id="gate" class="gate">
+    <h1>管理后台</h1>
+    <p class="sub">金钱人格测试 · 密码与发码管理</p>
+    <div class="card">
+      <label for="keyInput">管理员密钥</label>
+      <input id="keyInput" type="password" placeholder="输入 data/admin-key.txt 中的密钥" autocomplete="off">
+      <p id="gateMsg" class="msg err"></p>
+      <button id="loginBtn" class="btn-primary" style="width:100%;margin-top:6px">进入后台</button>
+    </div>
+    <p class="sub" style="margin-top:16px">密钥只保存在当前浏览器，不会发给别人。</p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1 style="margin-bottom:2px">管理后台</h1>
+        <p class="sub" style="margin-bottom:0">金钱人格测试 · 密码与发码管理</p>
+      </div>
+      <div>
+        <button id="refreshBtn" class="btn-ghost mini">刷新</button>
+        <button id="logoutBtn" class="btn-line mini">退出</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>数据概览</h2>
+      <div class="stats">
+        <div class="stat"><b id="statTotal">-</b><span>密码总数</span></div>
+        <div class="stat"><b id="statUnused">-</b><span>可用密码</span></div>
+        <div class="stat"><b id="statConsumed">-</b><span>累计测试</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>批量生成密码</h2>
+      <div class="row">
+        <div class="field"><label for="genCount">生成数量</label><input id="genCount" type="number" value="50" min="1" max="500"></div>
+        <div class="field"><label for="genPrefix">前缀</label><input id="genPrefix" type="text" value="MP-" maxlength="8"></div>
+        <div class="field"><label for="genLabel">备注</label><input id="genLabel" type="text" value="批量生成" maxlength="40"></div>
+      </div>
+      <div style="margin-top:14px">
+        <button id="genBtn" class="btn-primary">生成密码</button>
+        <button id="copyNewBtn" class="btn-ghost hidden">复制本次密码</button>
+      </div>
+      <div id="newCodes" class="result-box hidden">
+        <label>本次生成的密码（每个可测 3 次）</label>
+        <div id="newCodesList" class="codes"></div>
+        <button id="copyAllBtn" class="btn-line mini">一键复制全部</button>
+      </div>
+      <p id="genMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>密码列表</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="搜索密码或备注">
+        <select id="filterSelect" style="width:auto">
+          <option value="all">全部</option>
+          <option value="available">可用</option>
+          <option value="exhausted">已用完</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>密码</th><th>剩余</th><th>备注</th><th>操作</th></tr></thead>
+          <tbody id="codeTable"></tbody>
+        </table>
+      </div>
+      <div id="emptyHint" class="empty hidden">暂无匹配的密码</div>
+      <p id="listMsg" class="msg err"></p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var adminKey = '';
+  var allCodes = [];
+  var newCodes = [];
+
+  function sharecode() {
+    var m = location.search.match(/[?&]sharecode=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function apiUrl(path) {
+    var sc = sharecode();
+    return path + (sc ? (path.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(sc) : '');
+  }
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2000);
+  }
+  async function api(path, body) {
+    try {
+      var opts = { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      var res = await fetch(apiUrl(path), opts);
+      return await res.json();
+    } catch (e) { return { ok: false, reason: 'network' }; }
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove(); return ok;
+    }
+  }
+
+  async function loadStats() {
+    var res = await api('/api/admin/stats?adminKey=' + encodeURIComponent(adminKey));
+    if (!res.ok) return false;
+    $('statTotal').textContent = res.total;
+    $('statUnused').textContent = res.unused;
+    $('statConsumed').textContent = res.consumed;
+    return true;
+  }
+
+  function renderTable() {
+    var kw = $('searchInput').value.trim().toUpperCase();
+    var filter = $('filterSelect').value;
+    var rows = allCodes.filter(function (c) {
+      if (filter === 'available' && c.remaining <= 0) return false;
+      if (filter === 'exhausted' && c.remaining > 0) return false;
+      if (kw && c.code.indexOf(kw) < 0 && String(c.label).toUpperCase().indexOf(kw) < 0) return false;
+      return true;
+    });
+    var tbody = $('codeTable');
+    tbody.innerHTML = '';
+    rows.forEach(function (c) {
+      var tr = document.createElement('tr');
+      var badge = c.remaining > 1 ? 'badge-ok' : (c.remaining > 0 ? 'badge-low' : 'badge-out');
+      tr.innerHTML =
+        '<td class="code">' + escapeHtml(c.code) + '</td>' +
+        '<td><span class="badge ' + badge + '">' + c.remaining + ' 次</span></td>' +
+        '<td>' + escapeHtml(c.label || '-') + '</td>' +
+        '<td><button class="btn-ghost mini reset-btn" data-code="' + escapeAttr(c.code) + '">重置</button></td>';
+      tbody.appendChild(tr);
+    });
+    $('emptyHint').classList.toggle('hidden', rows.length > 0);
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  async function loadCodes() {
+    var res = await api('/api/admin/codes?adminKey=' + encodeURIComponent(adminKey));
+    if (!res.ok) { $('listMsg').textContent = '加载失败，请刷新重试。'; return; }
+    $('listMsg').textContent = '';
+    allCodes = res.codes || [];
+    renderTable();
+  }
+
+  async function refreshAll() {
+    var ok = await loadStats();
+    if (!ok) { logout(); return; }
+    await loadCodes();
+  }
+
+  function logout() {
+    adminKey = ''; allCodes = []; newCodes = [];
+    sessionStorage.removeItem('mpt_admin_key');
+    $('panel').classList.add('hidden');
+    $('gate').classList.remove('hidden');
+    $('newCodes').classList.add('hidden');
+    $('copyNewBtn').classList.add('hidden');
+  }
+
+  $('loginBtn').addEventListener('click', async function () {
+    var key = $('keyInput').value.trim();
+    if (!key) { $('gateMsg').textContent = '请输入管理员密钥。'; return; }
+    $('loginBtn').disabled = true;
+    $('gateMsg').textContent = '';
+    var res = await api('/api/admin/stats?adminKey=' + encodeURIComponent(key));
+    $('loginBtn').disabled = false;
+    if (!res.ok) { $('gateMsg').textContent = '密钥错误，请检查后重试。'; return; }
+    adminKey = key;
+    sessionStorage.setItem('mpt_admin_key', key);
+    $('gate').classList.add('hidden');
+    $('panel').classList.remove('hidden');
+    await refreshAll();
+  });
+
+  $('logoutBtn').addEventListener('click', logout);
+  $('refreshBtn').addEventListener('click', async function () { await refreshAll(); toast('已刷新'); });
+  $('searchInput').addEventListener('input', renderTable);
+  $('filterSelect').addEventListener('change', renderTable);
+
+  $('genBtn').addEventListener('click', async function () {
+    var count = Math.min(Math.max(parseInt($('genCount').value || '20', 10), 1), 500);
+    var prefix = $('genPrefix').value.trim().slice(0, 8) || 'MP-';
+    var label = $('genLabel').value.trim().slice(0, 40) || '批量生成';
+    $('genBtn').disabled = true;
+    $('genMsg').textContent = '生成中...'; $('genMsg').className = 'msg';
+    var res = await api('/api/admin/generate', { adminKey: adminKey, count: count, prefix: prefix, label: label });
+    $('genBtn').disabled = false;
+    if (!res.ok) { $('genMsg').textContent = '生成失败：' + (res.reason || '请重试'); $('genMsg').className = 'msg err'; return; }
+    newCodes = res.codes || [];
+    $('newCodesList').innerHTML = newCodes.map(function (c) { return '<span class="code-chip">' + escapeHtml(c) + '</span>'; }).join('');
+    $('newCodes').classList.remove('hidden');
+    $('copyNewBtn').classList.remove('hidden');
+    $('genMsg').textContent = '已生成 ' + newCodes.length + ' 个密码。'; $('genMsg').className = 'msg ok';
+    await refreshAll();
+  });
+
+  async function copyNew() {
+    if (!newCodes.length) { toast('请先生成密码'); return; }
+    var ok = await copyText(newCodes.join('\n'));
+    toast(ok ? '已复制 ' + newCodes.length + ' 个密码' : '复制失败，请手动选择');
+  }
+  $('copyNewBtn').addEventListener('click', copyNew);
+  $('copyAllBtn').addEventListener('click', copyNew);
+
+  $('codeTable').addEventListener('click', async function (e) {
+    var btn = e.target.closest('.reset-btn');
+    if (!btn) return;
+    var code = btn.getAttribute('data-code');
+    var val = window.prompt('将密码 ' + code + ' 重置为几次机会？（0～999）', '3');
+    if (val === null) return;
+    btn.disabled = true;
+    var res = await api('/api/admin/reset', { adminKey: adminKey, code: code, remaining: val });
+    btn.disabled = false;
+    if (!res.ok) { toast('重置失败'); return; }
+    toast('已重置为 ' + res.remaining + ' 次');
+    await refreshAll();
+  });
+
+  var saved = sessionStorage.getItem('mpt_admin_key');
+  if (saved) {
+    adminKey = saved;
+    $('gate').classList.add('hidden');
+    $('panel').classList.remove('hidden');
+    refreshAll();
+  }
+})();
+</script>
+</body>
+</html>
